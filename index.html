@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Millionaire Gold nx | Premium Artistry</title>
+    <script src="inventory.js"></script>
+    <style>
+        :root {
+            --gold: #B8860B;
+            --white: #ffffff;
+            --text-dark: #1a1a1a;
+            --text-muted: #777777;
+            --border: #eeeeee;
+        }
+
+        * { box-sizing: border-box; }
+        body { margin: 0; background: var(--white); color: var(--text-dark); font-family: 'Helvetica Neue', Arial, sans-serif; overflow: hidden; }
+
+        /* HEADER */
+        header { 
+            position: fixed; top: 0; width: 100%; height: 70px; 
+            display: flex; align-items: center; justify-content: space-between; padding: 0 25px; 
+            background: #fff; border-bottom: 1px solid var(--border); z-index: 5000;
+        }
+        .menu-icon { font-size: 28px; cursor: pointer; color: var(--gold); display: flex; flex-direction: column; gap: 6px; }
+        .menu-icon span { width: 30px; height: 2px; background: var(--gold); border-radius: 2px; }
+        .logo-text { position: absolute; left: 50%; transform: translateX(-50%); color: var(--gold); text-transform: uppercase; letter-spacing: 4px; font-size: 1.1rem; cursor: pointer; white-space: nowrap; }
+        .header-phone { color: var(--gold); text-decoration: none; font-weight: bold; font-size: 13px; display: flex; align-items: center; gap: 5px; }
+
+        /* UPDATED SIDE MENU - SCROLLABLE */
+        #sideMenu {
+            position: fixed; top: 0; left: -100%; width: 320px; height: 100vh;
+            background: #fff; z-index: 9999; transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 15px 0 50px rgba(0,0,0,0.15); 
+            display: flex; flex-direction: column;
+            overflow-y: auto; /* ENABLES VERTICAL SCROLLING */
+            padding: 90px 30px 60px; /* Space at top for close icon, bottom for comfort */
+        }
+        #sideMenu.active { left: 0; }
+        .menu-close { position: absolute; top: 25px; left: 25px; font-size: 35px; cursor: pointer; color: var(--gold); z-index: 10001; }
+
+        .menu-label { font-size: 10px; color: #ccc; margin-top: 30px; letter-spacing: 2px; text-transform: uppercase; border-bottom: 1px solid #eee; padding-bottom: 5px; }
+        .menu-item { text-decoration: none; color: var(--text-muted); text-transform: uppercase; font-size: 13px; font-weight: bold; letter-spacing: 2px; padding: 18px 0; border-bottom: 1px solid #f9f9f9; cursor: pointer; display: block; transition: 0.3s; }
+        .menu-item:hover { color: var(--gold); padding-left: 8px; }
+
+        /* HOME SCREEN */
+        #homeScreen { position: absolute; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 40px; background: #fff; }
+        .welcome-logo { font-size: 4rem; color: var(--gold); letter-spacing: 15px; margin-bottom: 10px; font-weight: 200; }
+        .explore-btn { border: 1px solid var(--gold); padding: 15px 45px; color: var(--gold); text-transform: uppercase; letter-spacing: 3px; cursor: pointer; font-size: 11px; margin-top: 20px; background: transparent; }
+
+        /* GALLERY VIEW */
+        #galleryView { display: none; height: 100vh; padding-top: 70px; background: #fafafa; position: relative; z-index: 50; }
+        .pull-gallery { display: flex; overflow-x: auto; padding: 100px 10%; gap: 40px; scroll-snap-type: x mandatory; height: 80%; width: 100%; }
+        .product-card { flex: 0 0 320px; background: #fff; border: 1px solid var(--border); padding: 20px; scroll-snap-align: center; display: flex; align-items: center; justify-content: center; }
+        .product-card img { width: 100%; max-height: 100%; object-fit: contain; }
+
+        /* FORM / OVERLAY */
+        .overlay { display: none; position: fixed; z-index: 7000; inset: 0; background: #fff; padding: 100px 10%; overflow-y: auto; }
+        .close-overlay { position: absolute; top: 30px; right: 30px; font-size: 30px; cursor: pointer; color: var(--gold); }
+    </style>
+</head>
+<body>
+
+    <div id="sideMenu">
+        <span class="menu-close" onclick="toggleMenu()">&times;</span>
+        
+        <div class="menu-label" style="margin-top:0;">Navigation</div>
+        <div class="menu-item" onclick="goHome()">Home Screen</div>
+
+        <div class="menu-label">Collections</div>
+        <div class="menu-item" onclick="showGallery('all')">View All Designs</div>
+        <div class="menu-item" onclick="showGallery('Short Mangalsutra')">Short Mangalsutra</div>
+        <div class="menu-item" onclick="showGallery('Short Fancy Mangalsutra')">Short Fancy</div>
+        <div class="menu-item" onclick="showGallery('Long Mangalsutra')">Long Mangalsutra</div>
+        <div class="menu-item" onclick="showGallery('GB Style')">GB Style</div>
+        <div class="menu-item" onclick="showGallery('Rose Gold Mangalsutra')">Rose Gold</div>
+        <div class="menu-item" onclick="showGallery('Rajkot Wati')">Rajkot Wati</div>
+        <div class="menu-item" onclick="showGallery('Meena Wati')">Meena Wati</div>
+        <div class="menu-item" onclick="showGallery('Meena Pendants')">Meena Pendants</div>
+        <div class="menu-item" onclick="showGallery('Pendants')">Pendants</div>
+
+        <div class="menu-label">Customization</div>
+        <div class="menu-item" onclick="openOverlay('queryOverlay')" style="color: var(--gold);">Direct Order Query</div>
+
+        <div class="menu-label">Company</div>
+        <div class="menu-item" onclick="openOverlay('aboutOverlay')">About Us</div>
+        <div class="menu-item" onclick="openOverlay('contactOverlay')">Contact Us</div>
+    </div>
+
+    <header>
+        <div class="menu-icon" onclick="toggleMenu()"><span></span><span></span><span></span></div>
+        <div class="logo-text" onclick="goHome()">Millionaire Gold nx</div>
+        <a href="tel:9065188888" class="header-phone">📞 9065188888</a>
+    </header>
+
+    <div id="homeScreen">
+        <div class="welcome-logo">M G N</div>
+        <div style="letter-spacing: 5px; color: var(--gold); text-transform: uppercase; font-size: 12px;">Premium Artistry</div>
+        <p style="max-width: 550px; line-height: 1.8; color: #555; margin: 30px 0;">Manufacturing excellence for 14 years. <br>A class-apart finish built on client trust.</p>
+        <button class="explore-btn" onclick="showGallery('all')">View Our Vault</button>
+    </div>
+
+    <div id="galleryView">
+        <div id="grid" class="pull-gallery"></div>
+    </div>
+
+    <div id="queryOverlay" class="overlay">
+        <span class="close-overlay" onclick="closeOverlay('queryOverlay')">&times;</span>
+        <h2 style="color:var(--gold); text-align: center; text-transform: uppercase; letter-spacing: 3px;">Bespoke Requirement</h2>
+        <div style="max-width: 500px; margin: 40px auto; display: flex; flex-direction: column; gap: 20px;">
+            <input type="text" id="custName" style="padding:15px; border:1px solid #eee;" placeholder="Full Name">
+            <input type="tel" id="custPhone" maxlength="10" style="padding:15px; border:1px solid #eee;" placeholder="10-Digit Mobile Number">
+            <textarea id="custQuery" style="padding:15px; border:1px solid #eee; height:120px;" placeholder="Any Design of mangalsutra can be made on order..."></textarea>
+            <button onclick="sendWhatsApp()" style="background:#25D366; color:#fff; border:none; padding:18px; font-weight:bold; letter-spacing:2px; cursor:pointer;">SEND ON WHATSAPP</button>
+        </div>
+    </div>
+
+    <div id="aboutOverlay" class="overlay">
+        <span class="close-overlay" onclick="closeOverlay('aboutOverlay')">&times;</span>
+        <h2 style="color:var(--gold); text-align: center;">Our 14-Year Legacy</h2>
+        <p style="line-height: 2; color: #444; text-align: center; max-width: 700px; margin: 40px auto;">We have been manufacturing mangalsutras for 14 years. Our finishing is class apart, and the trust of our clients in us is our power.</p>
+    </div>
+
+    <script>
+        function toggleMenu() { document.getElementById('sideMenu').classList.toggle('active'); }
+        function goHome() { document.getElementById('homeScreen').style.display = 'flex'; document.getElementById('galleryView').style.display = 'none'; document.getElementById('sideMenu').classList.remove('active'); }
+        
+        function showGallery(cat) {
+            document.getElementById('homeScreen').style.display = 'none';
+            document.getElementById('galleryView').style.display = 'block';
+            document.getElementById('sideMenu').classList.remove('active');
+            const grid = document.getElementById('grid');
+            grid.innerHTML = '';
+            const filtered = (cat === 'all') ? inventory : inventory.filter(p => p.cat === cat);
+            if(filtered.length === 0) {
+                grid.innerHTML = '<div style="width:100%; text-align:center; padding-top:100px; color:#999;">Designs Coming Soon...</div>';
+            } else {
+                filtered.forEach(p => {
+                    const card = document.createElement('div');
+                    card.className = 'product-card';
+                    card.innerHTML = `<img src="${p.images[0]}" onerror="this.src='https://via.placeholder.com/300?text=Jewellery'">`;
+                    grid.appendChild(card);
+                });
+            }
+            grid.scrollLeft = 0;
+        }
+
+        function openOverlay(id) { document.getElementById(id).style.display = 'block'; document.getElementById('sideMenu').classList.remove('active'); }
+        function closeOverlay(id) { document.getElementById(id).style.display = 'none'; }
+
+        function sendWhatsApp() {
+            const name = document.getElementById('custName').value.trim();
+            const phone = document.getElementById('custPhone').value.trim();
+            const query = document.getElementById('custQuery').value.trim();
+            if (name === "" || phone.length !== 10 || query === "") { alert("Please complete all mandatory fields correctly."); return; }
+            const msg = encodeURIComponent(`*NEW ORDER ENQUIRY*\nName: ${name}\nMobile: ${phone}\nRequirement: ${query}`);
+            window.open(`https://api.whatsapp.com/send?phone=919065188888&text=${msg}`, '_blank');
+        }
+    </script>
+</body>
+</html>
